@@ -1,0 +1,38 @@
+{
+  "config": {
+    "epochs": 3,
+    "batch_size": 32,
+    "lr": 3e-05,
+    "head_lr": 0.001,
+    "freeze_blocks": 8,
+    "workers": 4,
+    "limit": null,
+    "output_dir": "models/best_model"
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.42804187672773153,
+      "train_accuracy": 0.8907512169451388,
+      "val_loss": 0.0682143693818801,
+      "val_accuracy": 0.9754901960784313,
+      "minutes": 27.65861703157425
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.032171353791276634,
+      "train_accuracy": 0.9895540060518353,
+      "val_loss": 0.040424870670311995,
+      "val_accuracy": 0.9866421568627451,
+      "minutes": 34.6491662700971
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.017932622549510634,
+      "train_accuracy": 0.9942639126430732,
+      "val_loss": 0.03518678859374061,
+      "val_accuracy": 0.9892156862745098,
+      "minutes": 32.18974250157674
+    }
+  ]
+}

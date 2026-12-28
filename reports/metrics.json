@@ -1,0 +1,39 @@
+{
+  "test_images": 8140,
+  "combined": {
+    "accuracy": 0.9839066339066339,
+    "precision_macro": 0.9801454388338385,
+    "recall_macro": 0.9798668371411596,
+    "f1_macro": 0.9798240975808905,
+    "precision_weighted": 0.9842130976040612,
+    "recall_weighted": 0.9839066339066339,
+    "f1_weighted": 0.98395057908449
+  },
+  "plant": {
+    "accuracy": 0.9974201474201474,
+    "precision_macro": 0.9976918303553306,
+    "recall_macro": 0.9971702988339376,
+    "f1_macro": 0.9974200159005479,
+    "precision_weighted": 0.9974251595734971,
+    "recall_weighted": 0.9974201474201474,
+    "f1_weighted": 0.9974154513568746
+  },
+  "disease": {
+    "accuracy": 0.985012285012285,
+    "precision_macro": 0.9761641359651749,
+    "recall_macro": 0.9717595988963885,
+    "f1_macro": 0.9737372715960223,
+    "precision_weighted": 0.98507108511514,
+    "recall_weighted": 0.985012285012285,
+    "f1_weighted": 0.9849669546460698
+  },
+  "health": {
+    "accuracy": 0.9985257985257985,
+    "precision_macro": 0.9980175139243888,
+    "recall_macro": 0.9982922952084498,
+    "f1_macro": 0.9981547912522597,
+    "precision_weighted": 0.9985263558554054,
+    "recall_weighted": 0.9985257985257985,
+    "f1_weighted": 0.9985260018174554
+  }
+}

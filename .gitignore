@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+*.log
+dataset/*
+!dataset/.gitkeep
+models/*
+!models/.gitkeep
+
+# personal notes, kept local
+PROJECT_GUIDE.md
