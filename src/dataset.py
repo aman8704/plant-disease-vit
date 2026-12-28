@@ -18,13 +18,17 @@ from pathlib import Path
 from torch.utils.data import Dataset
 
 from src.labels import parse_class_name
-from src.preprocessing import load_image
+from src.preprocessing import load_image, random_background
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO_DIR = ROOT / "dataset" / "PlantVillage-Dataset"
 DATA_DIR = REPO_DIR / "raw" / "color"
 LEAF_MAP = REPO_DIR / "leaf-map.json"
 SPLITS_CSV = ROOT / "dataset" / "splits.csv"
+# Optional second source: 30 plants common in India (species only, no disease labels).
+INDIAN_RAW = ROOT / "dataset" / "IndianLeaves" / "raw"
+INDIAN_DIR = ROOT / "dataset" / "IndianLeaves" / "images"
+SPECIES_ONLY = "___not_assessed"
 RATIOS = {"train": 0.70, "val": 0.15, "test": 0.15}
 # The official leaf map files this class under the name of its leaf symptom.
 LEAF_MAP_ALIASES = {"Apple___Black_rot": "Apple_Frogeye Spot"}
@@ -33,6 +37,7 @@ LEAF_MAP_ALIASES = {"Apple___Black_rot": "Apple_Frogeye Spot"}
 def group_keys(class_name: str, filename: str, leaf_map: dict) -> list[str]:
     """Return the id(s) of the physical leaf shown in this photo."""
     name = filename.rsplit(".", 1)[0].split("___", 1)[-1].strip()
+    block = 5 if class_name.endswith(SPECIES_ONLY) else 10  # smaller classes, smaller blocks
     name = re.sub(r"\s+copy(\s+\d+)?$", "", name, flags=re.IGNORECASE)
 
     wanted = LEAF_MAP_ALIASES.get(class_name, class_name)
@@ -46,7 +51,7 @@ def group_keys(class_name: str, filename: str, leaf_map: dict) -> list[str]:
     # No leaf information: keep consecutive shot numbers together, to be cautious.
     match = re.match(r"^(.*?)(\d+)$", name)
     if match:
-        return [f"{class_name}|{match[1].strip().lower()}|block{int(match[2]) // 10}"]
+        return [f"{class_name}|{match[1].strip().lower()}|block{int(match[2]) // block}"]
     return [f"{class_name}|{name.lower()}"]
 
 
@@ -110,6 +115,26 @@ def split_groups(by_class: dict, seed: int = 42) -> list[dict]:
     return rows
 
 
+def prepare_indian_leaves(raw_dir: Path = INDIAN_RAW, out_dir: Path = INDIAN_DIR):
+    """Copy the raw species folders to "<Common name>___not_assessed", downsized."""
+    for folder in sorted(raw_dir.glob("*/Segmented Medicinal Leaf Images/*")):
+        match = re.search(r"\((.+)\)", folder.name)  # "Azadirachta Indica (Neem)" -> Neem
+        name = match[1] if match else folder.name.split()[0]
+        name = {"Jamaica Cherry-Gasagase": "Jamaica Cherry", "Arive-Dantu": "Amaranthus"}.get(name, name)
+        name = "Hibiscus" if name.startswith("Hibiscus") else name
+        target = out_dir / f"{name}{SPECIES_ONLY}"
+        target.mkdir(parents=True, exist_ok=True)
+        for path in sorted(folder.glob("*.jpg")):
+            if not (target / path.name).exists():
+                image = load_image(path)
+                image.thumbnail((512, 512))
+                image.save(target / path.name, quality=92)
+
+
+def image_path(row: dict, data_dir: Path = DATA_DIR) -> Path:
+    return (INDIAN_DIR if row["class"].endswith(SPECIES_ONLY) else data_dir) / row["path"]
+
+
 def read_splits(path: Path = SPLITS_CSV) -> tuple[list[dict], list[str]]:
     if not path.exists():
         raise SystemExit(f"{path} not found. Run:  python -m src.dataset")
@@ -119,11 +144,25 @@ def read_splits(path: Path = SPLITS_CSV) -> tuple[list[dict], list[str]]:
 
 
 class PlantVillageDataset(Dataset):
-    """Returns (image tensor, class index) for one split."""
+    """Returns (image tensor, class index) for one split.
 
-    def __init__(self, split: str, transform, data_dir: Path = DATA_DIR, limit: int | None = None):
+    cap: at most this many PlantVillage images per class.
+    repeat_indian: show each species-only image this many times per epoch.
+    """
+
+    def __init__(self, split: str, transform, data_dir: Path = DATA_DIR, limit: int | None = None,
+                 cap: int | None = None, repeat_indian: int = 1):
         rows, self.classes = read_splits()
+        self.augment = split == "train"
         self.rows = [r for r in rows if r["split"] == split]
+        if cap:
+            kept, count = [], defaultdict(int)
+            for row in random.Random(1).sample(self.rows, len(self.rows)):
+                count[row["class"]] += 1
+                if row["class"].endswith(SPECIES_ONLY) or count[row["class"]] <= cap:
+                    kept.append(row)
+            self.rows = kept
+        self.rows += [r for r in self.rows if r["class"].endswith(SPECIES_ONLY)] * (repeat_indian - 1)
         if limit:  # small random subset for quick trial runs
             self.rows = random.Random(0).sample(self.rows, min(limit, len(self.rows)))
         self.transform = transform
@@ -135,7 +174,9 @@ class PlantVillageDataset(Dataset):
 
     def __getitem__(self, index):
         row = self.rows[index]
-        image = load_image(self.data_dir / row["path"])
+        image = load_image(image_path(row, self.data_dir))
+        if self.augment and row["class"].endswith(SPECIES_ONLY):
+            image = random_background(image)
         return self.transform(image), self.class_to_index[row["class"]]
 
 
@@ -148,6 +189,10 @@ def main():
         raise SystemExit(f"Dataset not found at {args.data_dir}. See README > Dataset setup.")
     leaf_map = json.loads(args.leaf_map.read_text()) if args.leaf_map.exists() else {}
     rows = split_groups(find_groups(args.data_dir, leaf_map))
+    if INDIAN_RAW.exists():
+        prepare_indian_leaves()
+        # Split separately, so adding these never moves a PlantVillage image.
+        rows += split_groups(find_groups(INDIAN_DIR, {}))
 
     SPLITS_CSV.parent.mkdir(exist_ok=True)
     with open(SPLITS_CSV, "w", newline="") as handle:

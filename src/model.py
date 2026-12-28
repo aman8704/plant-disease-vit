@@ -44,6 +44,17 @@ def build_model(classes: list[str], freeze_blocks: int = 0) -> ViTForImageClassi
     return model
 
 
+def copy_weights_from(model, source_dir: Path) -> None:
+    """Warm start: reuse an earlier model, including head rows for shared classes."""
+    source = ViTForImageClassification.from_pretrained(source_dir, local_files_only=True)
+    model.vit.load_state_dict(source.vit.state_dict())
+    with torch.no_grad():
+        for name, old_index in source.config.label2id.items():
+            new_index = model.config.label2id[name]
+            model.classifier.weight[new_index] = source.classifier.weight[old_index]
+            model.classifier.bias[new_index] = source.classifier.bias[old_index]
+
+
 def load_trained_model(model_dir: Path = BEST_MODEL_DIR, device: torch.device | None = None):
     """Load our saved model from disk. Never downloads or trains."""
     if not (Path(model_dir) / "config.json").exists():

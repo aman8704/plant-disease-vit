@@ -17,7 +17,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 from src.dataset import PlantVillageDataset
-from src.labels import HEALTHY, parse_class_name
+from src.labels import HEALTHY, NOT_ASSESSED, parse_class_name
 from src.model import BEST_MODEL_DIR, ROOT, load_trained_model
 from src.preprocessing import eval_transform
 
@@ -26,9 +26,10 @@ REPORTS = ROOT / "reports"
 
 def compute_metrics(y_true, y_pred) -> dict:
     """macro = every class counts equally; weighted = big classes count more."""
+    labels = sorted(set(y_true))  # average over classes that really occur in the test data
     result = {"accuracy": accuracy_score(y_true, y_pred)}
     for average in ("macro", "weighted"):
-        p, r, f, _ = precision_recall_fscore_support(y_true, y_pred, average=average, zero_division=0)
+        p, r, f, _ = precision_recall_fscore_support(y_true, y_pred, labels=labels, average=average, zero_division=0)
         result.update({f"precision_{average}": p, f"recall_{average}": r, f"f1_{average}": f})
     return {k: float(v) for k, v in result.items()}
 
@@ -82,16 +83,23 @@ def main():
 
     # Derive the plant and disease tasks from the combined class.
     parsed = [parse_class_name(c) for c in classes]
+    # Disease and health are only scored where the true health is known.
+    known = [(t, p) for t, p in zip(truth, predicted) if parsed[t][1] != NOT_ASSESSED]
+    species = [(t, p) for t, p in zip(truth, predicted) if parsed[t][1] == NOT_ASSESSED]
+
     views = {
         "combined": ([classes[i] for i in truth], [classes[i] for i in predicted]),
         "plant": ([parsed[i][0] for i in truth], [parsed[i][0] for i in predicted]),
-        "disease": ([parsed[i][1] for i in truth], [parsed[i][1] for i in predicted]),
-        "health": (["Healthy" if parsed[i][1] == HEALTHY else "Diseased" for i in truth],
-                   ["Healthy" if parsed[i][1] == HEALTHY else "Diseased" for i in predicted]),
+        "disease": ([parsed[t][1] for t, _ in known], [parsed[p][1] for _, p in known]),
+        "health": (["Healthy" if parsed[t][1] == HEALTHY else "Diseased" for t, _ in known],
+                   ["Healthy" if parsed[p][1] == HEALTHY else "Diseased" for _, p in known]),
     }
 
     REPORTS.mkdir(exist_ok=True)
-    metrics = {"test_images": len(truth)}
+    metrics = {"test_images": len(truth), "plantvillage_images": len(known), "indian_images": len(species)}
+    for name, pairs in (("plantvillage_accuracy", known), ("indian_accuracy", species)):
+        if pairs:
+            metrics[name] = float(np.mean([t == p for t, p in pairs]))
     for name, (y_true, y_pred) in views.items():
         labels = sorted(set(y_true) | set(y_pred))
         metrics[name] = compute_metrics(y_true, y_pred)
@@ -110,6 +118,9 @@ def main():
     for name in views:
         m = metrics[name]
         print(f"{name:10s}{m['accuracy']:10.4f}{m['precision_macro']:11.4f}{m['recall_macro']:9.4f}{m['f1_macro']:9.4f}")
+    for key in ("plantvillage_accuracy", "indian_accuracy"):
+        if key in metrics:
+            print(f"{key}: {metrics[key]:.4f}")
     print(f"Reports saved in {REPORTS}")
 
 

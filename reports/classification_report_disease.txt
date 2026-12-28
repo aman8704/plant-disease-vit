@@ -1,27 +1,28 @@
                                     precision    recall  f1-score   support
 
-                        Apple scab     1.0000    0.9794    0.9896        97
-                    Bacterial spot     0.9831    0.9927    0.9878       819
-                         Black rot     0.9963    0.9963    0.9963       272
-                  Cedar apple rust     1.0000    1.0000    1.0000        40
-                       Common rust     0.9835    1.0000    0.9917       179
-                      Early blight     0.9199    0.9441    0.9318       304
-              Esca (Black measles)     1.0000    1.0000    1.0000       207
-       Gray leaf spot (Cercospora)     0.8710    0.7714    0.8182        70
-                           Healthy     0.9969    0.9978    0.9973      2244
-   Huanglongbing (Citrus greening)     1.0000    0.9952    0.9976       825
-                       Late blight     0.9459    0.9589    0.9524       438
-                         Leaf Mold     1.0000    0.9792    0.9895       144
+                        Apple scab     1.0000    0.9691    0.9843        97
+                    Bacterial spot     0.9830    0.9902    0.9866       819
+                         Black rot     0.9926    0.9926    0.9926       272
+                  Cedar apple rust     0.9756    1.0000    0.9877        40
+                       Common rust     0.9944    1.0000    0.9972       179
+                      Early blight     0.9137    0.9408    0.9271       304
+              Esca (Black measles)     1.0000    0.9952    0.9976       207
+       Gray leaf spot (Cercospora)     0.8873    0.9000    0.8936        70
+                           Healthy     0.9978    0.9978    0.9978      2244
+   Huanglongbing (Citrus greening)     1.0000    0.9915    0.9957       825
+                       Late blight     0.9399    0.9635    0.9515       438
+                         Leaf Mold     0.9792    0.9792    0.9792       144
 Leaf blight (Isariopsis leaf spot)     0.9938    1.0000    0.9969       160
                        Leaf scorch     1.0000    1.0000    1.0000       168
-              Northern Leaf Blight     0.8919    0.9231    0.9072       143
+              Northern Leaf Blight     0.9504    0.9371    0.9437       143
+                      Not assessed     0.0000    0.0000    0.0000         0
                     Powdery mildew     1.0000    1.0000    1.0000       437
-                Septoria leaf spot     0.9729    0.9401    0.9562       267
-                       Target Spot     0.9801    0.9426    0.9610       209
-     Tomato Yellow Leaf Curl Virus     0.9950    0.9863    0.9906       805
-               Tomato mosaic virus     1.0000    1.0000    1.0000        60
-    Two-spotted spider mite damage     0.9692    1.0000    0.9844       252
+                Septoria leaf spot     1.0000    0.9139    0.9550       267
+                       Target Spot     0.9713    0.9713    0.9713       209
+     Tomato Yellow Leaf Curl Virus     0.9925    0.9913    0.9919       805
+               Tomato mosaic virus     0.9524    1.0000    0.9756        60
+    Two-spotted spider mite damage     0.9842    0.9881    0.9861       252
 
-                          accuracy                         0.9850      8140
-                         macro avg     0.9762    0.9718    0.9737      8140
-                      weighted avg     0.9851    0.9850    0.9850      8140
+                          accuracy                         0.9855      8140
+                         macro avg     0.9322    0.9328    0.9323      8140
+                      weighted avg     0.9861    0.9855    0.9857      8140

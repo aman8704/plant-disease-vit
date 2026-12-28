@@ -1,39 +1,43 @@
 {
-  "test_images": 8140,
+  "test_images": 8419,
+  "plantvillage_images": 8140,
+  "indian_images": 279,
+  "plantvillage_accuracy": 0.9843980343980344,
+  "indian_accuracy": 0.978494623655914,
   "combined": {
-    "accuracy": 0.9839066339066339,
-    "precision_macro": 0.9801454388338385,
-    "recall_macro": 0.9798668371411596,
-    "f1_macro": 0.9798240975808905,
-    "precision_weighted": 0.9842130976040612,
-    "recall_weighted": 0.9839066339066339,
-    "f1_weighted": 0.98395057908449
+    "accuracy": 0.9842023993348379,
+    "precision_macro": 0.9798501888234448,
+    "recall_macro": 0.9803930053707478,
+    "f1_macro": 0.9792519879182471,
+    "precision_weighted": 0.9847498505333758,
+    "recall_weighted": 0.9842023993348379,
+    "f1_weighted": 0.9843001117894242
   },
   "plant": {
-    "accuracy": 0.9974201474201474,
-    "precision_macro": 0.9976918303553306,
-    "recall_macro": 0.9971702988339376,
-    "f1_macro": 0.9974200159005479,
-    "precision_weighted": 0.9974251595734971,
-    "recall_weighted": 0.9974201474201474,
-    "f1_weighted": 0.9974154513568746
+    "accuracy": 0.9964366314289108,
+    "precision_macro": 0.9851693205821358,
+    "recall_macro": 0.9836216846346187,
+    "f1_macro": 0.9831741962315713,
+    "precision_weighted": 0.9965423554851836,
+    "recall_weighted": 0.9964366314289108,
+    "f1_weighted": 0.9964260386064208
   },
   "disease": {
-    "accuracy": 0.985012285012285,
-    "precision_macro": 0.9761641359651749,
-    "recall_macro": 0.9717595988963885,
-    "f1_macro": 0.9737372715960223,
-    "precision_weighted": 0.98507108511514,
-    "recall_weighted": 0.985012285012285,
-    "f1_weighted": 0.9849669546460698
+    "accuracy": 0.9855036855036855,
+    "precision_macro": 0.9765781753609006,
+    "recall_macro": 0.9772117052644301,
+    "f1_macro": 0.9767327057611219,
+    "precision_weighted": 0.9860860433576446,
+    "recall_weighted": 0.9855036855036855,
+    "f1_weighted": 0.9857030877006926
   },
   "health": {
-    "accuracy": 0.9985257985257985,
-    "precision_macro": 0.9980175139243888,
-    "recall_macro": 0.9982922952084498,
-    "f1_macro": 0.9981547912522597,
-    "precision_weighted": 0.9985263558554054,
-    "recall_weighted": 0.9985257985257985,
-    "f1_weighted": 0.9985260018174554
+    "accuracy": 0.9987714987714987,
+    "precision_macro": 0.9984619017213399,
+    "recall_macro": 0.9984619017213399,
+    "f1_macro": 0.9984619017213399,
+    "precision_weighted": 0.9987714987714987,
+    "recall_weighted": 0.9987714987714987,
+    "f1_weighted": 0.9987714987714987
   }
 }

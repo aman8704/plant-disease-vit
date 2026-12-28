@@ -20,7 +20,7 @@ def reset():
 
 st.session_state.setdefault("upload_key", 0)
 st.title("🌿 Plant Identification & Disease Detection")
-st.caption("Vision Transformer (ViT) fine-tuned on PlantVillage")
+st.caption("Vision Transformer (ViT) trained on PlantVillage and the Medicinal Leaf Dataset (CC BY 4.0)")
 
 try:
     predictor = get_predictor()
@@ -75,13 +75,16 @@ with right:
 
     with st.container(border=True):
         st.subheader("Disease Detection")
-        if result.healthy:
+        if result.healthy is None:
+            st.info(f"Health status: **Not checked**. {result.description}")
+        elif result.healthy:
             st.success("Health status: **Healthy**")
         else:
             st.error("Health status: **Diseased**")
-        st.metric("Disease", "None detected" if result.healthy else result.disease)
-        st.progress(result.disease_confidence, text=f"Confidence: {result.disease_confidence:.1%}")
-        st.write(result.description)
+        if result.healthy is not None:
+            st.metric("Disease", "None detected" if result.healthy else result.disease)
+            st.progress(result.disease_confidence, text=f"Confidence: {result.disease_confidence:.1%}")
+            st.write(result.description)
 
     st.subheader("Top 3 predictions")
     for rank, (plant, disease, probability) in enumerate(result.top3, 1):

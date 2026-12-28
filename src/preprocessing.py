@@ -1,6 +1,7 @@
 """Image loading, validation and transforms (Pillow + OpenCV + torchvision)."""
 import cv2
 import numpy as np
+import torch
 from PIL import Image, ImageOps, UnidentifiedImageError
 from torchvision import transforms
 
@@ -28,6 +29,19 @@ def train_transform():
         transforms.ToTensor(),
         transforms.Normalize(MEAN, STD),
     ])
+
+
+def random_background(image: Image.Image) -> Image.Image:
+    """Replace a pure white cut-out background with a random plain, noisy one.
+
+    Stops the model from using "white background" as a clue for the plant.
+    """
+    pixels = np.array(image)
+    mask = (pixels.min(axis=2) > 240)[..., None]
+    colour = torch.randint(60, 236, (3,)).numpy()
+    noise = torch.randn(pixels.shape[:2]).numpy()[..., None] * float(torch.rand(1)) * 30
+    background = np.clip(colour + noise, 0, 255).astype(np.uint8)
+    return Image.fromarray(np.where(mask, background, pixels).astype(np.uint8))
 
 
 def eval_transform():

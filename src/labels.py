@@ -19,8 +19,11 @@ DISEASE_NAMES = {
 }
 
 HEALTHY = "Healthy"
+# Species-only data (Indian leaves): we know the plant, not its health.
+NOT_ASSESSED = "Not assessed"
 
 DISEASE_DESCRIPTIONS = {
+    NOT_ASSESSED: "The model can only identify this plant. It was not trained to check its health.",
     HEALTHY: "No visible signs of the diseases this model knows about.",
     "Apple scab": "A fungal disease causing olive-green to black, velvety spots on leaves and scabby lesions on fruit. Spreads in cool, wet spring weather.",
     "Black rot": "A fungal disease causing brown spots, often with dark borders or tiny black dots, and rotting, shrivelled fruit. Removing infected debris helps control it.",
@@ -51,5 +54,7 @@ def parse_class_name(class_name: str) -> tuple[str, str]:
     plant = PLANT_NAMES.get(raw_plant, raw_plant.replace("_", " "))
     if raw_disease == "healthy":
         return plant, HEALTHY
+    if raw_disease == "not_assessed":
+        return plant, NOT_ASSESSED
     disease = DISEASE_NAMES.get(raw_disease, raw_disease.replace("_", " ").strip())
     return plant, disease

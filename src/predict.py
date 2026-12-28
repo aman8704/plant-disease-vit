@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import torch
 
-from src.labels import DISEASE_DESCRIPTIONS, HEALTHY, parse_class_name
+from src.labels import DISEASE_DESCRIPTIONS, HEALTHY, NOT_ASSESSED, parse_class_name
 from src.model import BEST_MODEL_DIR, load_trained_model
 from src.preprocessing import eval_transform, load_image
 
@@ -20,7 +20,7 @@ class Prediction:
     plant_confidence: float
     disease: str
     disease_confidence: float
-    healthy: bool
+    healthy: bool | None  # None = health was not assessed
     description: str
     top3: list  # [(plant, disease, probability), ...]
 
@@ -39,7 +39,7 @@ def interpret(probabilities: list[float], classes: list[str]) -> Prediction:
         plant_confidence=min(plant_probability, 1.0),
         disease=disease,
         disease_confidence=probabilities[ranked[0]],
-        healthy=disease == HEALTHY,
+        healthy=None if disease == NOT_ASSESSED else disease == HEALTHY,
         description=DISEASE_DESCRIPTIONS.get(disease, "No description available."),
         top3=[(*parse_class_name(classes[i]), probabilities[i]) for i in ranked[:3]],
     )
@@ -66,7 +66,8 @@ def main():
     args = parser.parse_args()
     result = Predictor().predict(load_image(args.image))
     print(f"Plant:   {result.plant} ({result.plant_confidence:.1%})")
-    print(f"Status:  {'Healthy' if result.healthy else 'Diseased'}")
+    status = {True: 'Healthy', False: 'Diseased', None: 'Not assessed'}[result.healthy]
+    print(f"Status:  {status}")
     print(f"Disease: {result.disease} ({result.disease_confidence:.1%})")
     print(result.description)
     print("Top 3:", *(f"\n  {p} - {d}: {s:.1%}" for p, d, s in result.top3))

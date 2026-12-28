@@ -4,7 +4,9 @@ Upload one photo of a leaf and get the plant species, whether it is healthy or d
 the disease name, confidence scores, the top 3 predictions and a short description.
 
 Built with Python, PyTorch, Hugging Face Transformers (`google/vit-base-patch16-224`),
-OpenCV, Pillow, Scikit-learn and Streamlit. Trained on PlantVillage (38 classes, 14 plants).
+OpenCV, Pillow, Scikit-learn and Streamlit. Trained on PlantVillage plus the Medicinal Leaf Dataset: 68 classes, 44 plants,
+including 30 common in India (neem, tulsi, mango, curry leaf, guava and more).
+Disease detection covers the 14 PlantVillage plants; the other 30 are identification only.
 
 ## How it works
 
@@ -12,7 +14,7 @@ OpenCV, Pillow, Scikit-learn and Streamlit. Trained on PlantVillage (38 classes,
 flowchart LR
     A[Leaf photo] --> B[Validate and resize to 224x224]
     B --> C[Vision Transformer]
-    C --> D[38 class probabilities]
+    C --> D[68 class probabilities]
     D --> E[Split class name]
     E --> F[Plant + confidence]
     E --> G[Disease + confidence + description]
@@ -25,10 +27,10 @@ flowchart LR
 3. In 12 transformer blocks, every patch "looks at" every other patch (self-attention),
    so a spot on one side of the leaf can be related to yellowing on the other.
 4. A special summary token collects the information, and a small final layer (the *head*)
-   turns it into one score for each of the 38 classes.
+   turns it into one score for each of the 68 classes.
 
 **Transfer learning.** The model already learned general visual features from ImageNet.
-We replace its 1000-class head with a 38-class head, keep the first 8 blocks frozen and
+We replace its 1000-class head with a 68-class head, keep the first 8 blocks frozen and
 train the last 4 blocks and the head. In a short benchmark this roughly doubled training speed.
 
 **Two tasks from one model.** A class such as `Tomato___Early_blight` contains both answers.
@@ -85,7 +87,15 @@ python -m src.dataset      # writes dataset/splits.csv
 Check the dataset's terms and cite its authors (see `CITATION.cff` in that repository)
 if you publish work based on it.
 
-**Classes**
+### Indian plants (optional second dataset)
+
+[Medicinal Leaf Dataset](https://data.mendeley.com/datasets/nnytj2v3n5/1) by Roopashree S and
+Anitha J, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): 1,835 photos of
+30 species. Changes made here: images are downsized, and white backgrounds are randomly
+replaced during training. Download the zip, extract it into `dataset/IndianLeaves/raw/`,
+then run `python -m src.dataset` again.
+
+**PlantVillage classes**
 
 | Plant | Categories |
 |---|---|
@@ -119,7 +129,7 @@ Whole groups are then assigned to train (70%), validation (15%) or test (15%), c
 ## Run
 
 ```bash
-python -m src.train --epochs 3 --freeze-blocks 8   # about 1.5 hours on an M2
+python -m src.train --epochs 3 --freeze-blocks 8   # about 1.5 hours on an M2 (PlantVillage)
 python -m src.evaluate                             # test-set results in reports/
 python -m src.predict path/to/leaf.jpg             # one image
 streamlit run app.py                               # web app at http://localhost:8501
@@ -128,6 +138,14 @@ pytest                                             # tests
 
 The app loads the saved model from `models/best_model/` and never retrains.
 
+To add the Indian plants to an already trained model (about 30 minutes):
+
+```bash
+mv models/best_model models/base_model
+python -m src.train --init-from models/base_model --freeze-blocks 8 --cap 150 \
+  --repeat-indian 2 --epochs 3 --lr 1e-5 --head-lr 3e-4
+```
+
 Useful training options: `--batch-size 16` if you run out of memory,
 `--freeze-blocks 0` to fine-tune everything (slower), `--limit 512 --epochs 1
 --output-dir models/trial` for a quick trial. Keep the Mac plugged in, and prefix long
@@ -135,32 +153,33 @@ runs with `caffeinate -i` so it does not sleep.
 
 ## Results
 
-Measured on 8,140 test images that were not used for training or model selection
-(3 epochs, first 8 ViT blocks frozen, Apple M2, about 95 minutes of training).
-Precision, recall and F1 are macro averages (every class counts equally).
+Measured on 8,419 test images not used for training or model selection.
+The model was trained on PlantVillage first (3 epochs), then continued for 3 epochs with the
+Indian plants added (first 8 ViT blocks frozen, Apple M2). F1 is a macro average.
 
-| Task | Accuracy | Precision | Recall | F1 |
-|---|---|---|---|---|
-| Combined (38 classes) | 98.39% | 98.01% | 97.99% | 97.98% |
-| Plant (14) | 99.74% | 99.77% | 99.72% | 99.74% |
-| Disease (21, including Healthy) | 98.50% | 97.62% | 97.18% | 97.37% |
-| Healthy vs diseased | 99.85% | 99.80% | 99.83% | 99.82% |
+| Task | Test images | Accuracy | Macro F1 |
+|---|---|---|---|
+| Combined (68 classes) | 8,419 | 98.42% | 97.93% |
+| Plant (44) | 8,419 | 99.64% | 98.32% |
+| Disease (PlantVillage images) | 8,140 | 98.55% | 97.67% |
+| Healthy vs diseased (PlantVillage images) | 8,140 | 99.88% | 99.85% |
 
-Weakest classes by F1: Corn gray leaf spot (0.82, often mistaken for Northern leaf blight),
-Tomato early blight (0.86), Corn Northern leaf blight (0.91), Tomato late blight (0.93).
+Accuracy by source: PlantVillage 98.44%, Indian plants 97.85% (only 279 test images, so
+this figure is much less certain).
 
-![Training curves](reports/training_curves.png)
 ![Disease confusion matrix](reports/confusion_matrix_disease.png)
 
-Full per-class reports and all confusion matrices are in [`reports/`](reports/).
-These numbers describe PlantVillage-style photos only; see Limitations.
+Full per-class reports and confusion matrices are in [`reports/`](reports/).
 
 ## Limitations
 
+- The 30 Indian plants were photographed as single leaves cut out on white. Real photos of
+  whole twigs or busy backgrounds are likely to do much worse, and this has not been measured.
+- Health is **not assessed** for those 30 plants.
 - PlantVillage photos show single leaves on plain backgrounds under controlled
   conditions. **Accuracy on real garden or field photos is expected to be much lower**,
   and has not been measured here.
-- The model always answers with one of its 38 classes, even for an unsupported plant or a
+- The model always answers with one of its 68 classes, even for an unsupported plant or a
   non-leaf image. The app's warnings are simple heuristics, not a reliable detector.
 - Blueberry, Raspberry, Soybean, Orange and Squash have only one category each, so the
   model cannot tell healthy from diseased for them.
@@ -169,7 +188,7 @@ These numbers describe PlantVillage-style photos only; see Limitations.
 
 ## Upgrading to multi-task learning
 
-Keep the ViT backbone and replace the single head with two: one for the 14 plants and one
+Keep the ViT backbone and replace the single head with two: one for the 44 plants and one
 for the disease categories. Train with `loss = plant_loss + disease_loss`.
 `src/labels.py` already derives both labels from a class name, so only `src/model.py`,
 the dataset's returned labels and the loss in `src/train.py` need to change.

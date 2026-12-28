@@ -16,7 +16,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 from src.dataset import PlantVillageDataset
-from src.model import BEST_MODEL_DIR, build_model, get_device
+from src.model import BEST_MODEL_DIR, build_model, copy_weights_from, get_device
 from src.preprocessing import eval_transform, train_transform
 
 
@@ -54,12 +54,16 @@ def main():
     parser.add_argument("--freeze-blocks", type=int, default=0, help="0-12 early ViT blocks to keep fixed")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--limit", type=int, help="use only this many images per split (trial runs)")
+    parser.add_argument("--init-from", type=Path, help="continue from an earlier saved model")
+    parser.add_argument("--cap", type=int, help="max PlantVillage training images per class")
+    parser.add_argument("--repeat-indian", type=int, default=1, help="repeat species-only images")
     parser.add_argument("--output-dir", type=Path, default=BEST_MODEL_DIR)
     args = parser.parse_args()
 
     random.seed(42), np.random.seed(42), torch.manual_seed(42)
     device = get_device()
-    train_set = PlantVillageDataset("train", train_transform(), limit=args.limit)
+    train_set = PlantVillageDataset("train", train_transform(), limit=args.limit,
+                                    cap=args.cap, repeat_indian=args.repeat_indian)
     val_set = PlantVillageDataset("val", eval_transform(), limit=args.limit)
     loader_args = dict(batch_size=args.batch_size, num_workers=args.workers,
                        persistent_workers=args.workers > 0)
@@ -67,6 +71,8 @@ def main():
     val_loader = DataLoader(val_set, **loader_args)
 
     model = build_model(train_set.classes, args.freeze_blocks).to(device)
+    if args.init_from:
+        copy_weights_from(model, args.init_from)
     head = list(model.classifier.parameters())
     backbone = [p for p in model.vit.parameters() if p.requires_grad]
     optimizer = torch.optim.AdamW([{"params": backbone, "lr": args.lr},

@@ -1,44 +1,74 @@
                                                     precision    recall  f1-score   support
 
-                                Apple___Apple_scab     1.0000    0.9794    0.9896        97
-                                 Apple___Black_rot     0.9897    1.0000    0.9948        96
-                          Apple___Cedar_apple_rust     1.0000    1.0000    1.0000        40
+                         Amaranthus___not_assessed     1.0000    1.0000    1.0000        19
+                                Apple___Apple_scab     1.0000    0.9691    0.9843        97
+                                 Apple___Black_rot     0.9896    0.9896    0.9896        96
+                          Apple___Cedar_apple_rust     0.9756    1.0000    0.9877        40
                                    Apple___healthy     0.9919    0.9919    0.9919       247
+                             Basale___not_assessed     1.0000    1.0000    1.0000        14
+                              Betel___not_assessed     1.0000    1.0000    1.0000         5
                                Blueberry___healthy     1.0000    1.0000    1.0000       221
           Cherry_(including_sour)___Powdery_mildew     1.0000    1.0000    1.0000       161
                  Cherry_(including_sour)___healthy     1.0000    1.0000    1.0000       130
-Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot     0.8710    0.7714    0.8182        70
-                       Corn_(maize)___Common_rust_     0.9835    1.0000    0.9917       179
-               Corn_(maize)___Northern_Leaf_Blight     0.8919    0.9231    0.9072       143
+Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot     0.8873    0.9000    0.8936        70
+                       Corn_(maize)___Common_rust_     0.9944    1.0000    0.9972       179
+               Corn_(maize)___Northern_Leaf_Blight     0.9504    0.9371    0.9437       143
                             Corn_(maize)___healthy     1.0000    1.0000    1.0000       171
-                                 Grape___Black_rot     1.0000    0.9943    0.9972       176
-                      Grape___Esca_(Black_Measles)     1.0000    1.0000    1.0000       207
+                      Crape Jasmine___not_assessed     0.8750    1.0000    0.9333         7
+                              Curry___not_assessed     1.0000    0.9000    0.9474        10
+                          Drumstick___not_assessed     1.0000    1.0000    1.0000        10
+                          Fenugreek___not_assessed     1.0000    0.8000    0.8889         5
+                                 Grape___Black_rot     0.9943    0.9943    0.9943       176
+                      Grape___Esca_(Black_Measles)     1.0000    0.9952    0.9976       207
         Grape___Leaf_blight_(Isariopsis_Leaf_Spot)     0.9938    1.0000    0.9969       160
                                    Grape___healthy     1.0000    1.0000    1.0000        60
-          Orange___Haunglongbing_(Citrus_greening)     1.0000    0.9952    0.9976       825
+                              Guava___not_assessed     1.0000    1.0000    1.0000        10
+                           Hibiscus___not_assessed     1.0000    1.0000    1.0000         5
+                       Indian Beech___not_assessed     1.0000    1.0000    1.0000        10
+                     Indian Mustard___not_assessed     1.0000    1.0000    1.0000         5
+                          Jackfruit___not_assessed     1.0000    1.0000    1.0000        10
+                     Jamaica Cherry___not_assessed     1.0000    1.0000    1.0000        10
+                              Jamun___not_assessed     1.0000    1.0000    1.0000         5
+                            Jasmine___not_assessed     0.9091    1.0000    0.9524        10
+                            Karanda___not_assessed     1.0000    1.0000    1.0000        10
+                              Lemon___not_assessed     1.0000    1.0000    1.0000        10
+                              Mango___not_assessed     1.0000    1.0000    1.0000        10
+                       Mexican Mint___not_assessed     1.0000    1.0000    1.0000         9
+                               Mint___not_assessed     1.0000    1.0000    1.0000        14
+                               Neem___not_assessed     1.0000    1.0000    1.0000        10
+                           Oleander___not_assessed     1.0000    1.0000    1.0000         9
+          Orange___Haunglongbing_(Citrus_greening)     0.9976    0.9915    0.9945       825
+                           Parijata___not_assessed     1.0000    1.0000    1.0000         4
                             Peach___Bacterial_spot     1.0000    1.0000    1.0000       348
                                    Peach___healthy     1.0000    1.0000    1.0000        54
-                     Pepper,_bell___Bacterial_spot     0.9869    1.0000    0.9934       151
-                            Pepper,_bell___healthy     0.9822    1.0000    0.9910       221
-                             Potato___Early_blight     0.9932    0.9671    0.9800       152
-                              Potato___Late_blight     0.9799    0.9605    0.9701       152
+                        Peepal Tree___not_assessed     0.9091    1.0000    0.9524        10
+                     Pepper,_bell___Bacterial_spot     0.9742    1.0000    0.9869       151
+                            Pepper,_bell___healthy     0.9910    1.0000    0.9955       221
+                        Pomegranate___not_assessed     1.0000    0.8182    0.9000        11
+                             Potato___Early_blight     0.9933    0.9737    0.9834       152
+                              Potato___Late_blight     0.9867    0.9737    0.9801       152
                                   Potato___healthy     0.9600    1.0000    0.9796        24
-                               Raspberry___healthy     1.0000    1.0000    1.0000        53
-                                 Soybean___healthy     1.0000    1.0000    1.0000       758
+                              Rasna___not_assessed     1.0000    0.8000    0.8889        10
+                               Raspberry___healthy     0.9636    1.0000    0.9815        53
+                         Rose Apple___not_assessed     1.0000    1.0000    1.0000        10
+                       Roxburgh fig___not_assessed     1.0000    1.0000    1.0000         9
+                         Sandalwood___not_assessed     0.8333    1.0000    0.9091        10
+                                 Soybean___healthy     1.0000    0.9974    0.9987       758
                            Squash___Powdery_mildew     1.0000    1.0000    1.0000       276
                           Strawberry___Leaf_scorch     1.0000    1.0000    1.0000       168
                               Strawberry___healthy     1.0000    1.0000    1.0000        68
-                           Tomato___Bacterial_spot     0.9632    0.9812    0.9721       320
-                             Tomato___Early_blight     0.8293    0.8947    0.8608       152
-                              Tomato___Late_blight     0.9119    0.9406    0.9260       286
-                                Tomato___Leaf_Mold     1.0000    0.9792    0.9895       144
-                       Tomato___Septoria_leaf_spot     0.9729    0.9401    0.9562       267
-     Tomato___Spider_mites Two-spotted_spider_mite     0.9692    1.0000    0.9844       252
-                              Tomato___Target_Spot     0.9801    0.9426    0.9610       209
-            Tomato___Tomato_Yellow_Leaf_Curl_Virus     0.9950    0.9863    0.9906       805
-                      Tomato___Tomato_mosaic_virus     1.0000    1.0000    1.0000        60
+                           Tomato___Bacterial_spot     0.9689    0.9750    0.9720       320
+                             Tomato___Early_blight     0.8171    0.8816    0.8481       152
+                              Tomato___Late_blight     0.9064    0.9476    0.9265       286
+                                Tomato___Leaf_Mold     0.9792    0.9792    0.9792       144
+                       Tomato___Septoria_leaf_spot     1.0000    0.9139    0.9550       267
+     Tomato___Spider_mites Two-spotted_spider_mite     0.9842    0.9881    0.9861       252
+                              Tomato___Target_Spot     0.9713    0.9713    0.9713       209
+            Tomato___Tomato_Yellow_Leaf_Curl_Virus     0.9913    0.9913    0.9913       805
+                      Tomato___Tomato_mosaic_virus     0.9524    1.0000    0.9756        60
                                   Tomato___healthy     1.0000    0.9873    0.9936       237
+                              Tulsi___not_assessed     0.8889    1.0000    0.9412         8
 
-                                          accuracy                         0.9839      8140
-                                         macro avg     0.9801    0.9799    0.9798      8140
-                                      weighted avg     0.9842    0.9839    0.9840      8140
+                                          accuracy                         0.9842      8419
+                                         macro avg     0.9799    0.9804    0.9793      8419
+                                      weighted avg     0.9847    0.9842    0.9843      8419
